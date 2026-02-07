@@ -1,36 +1,1681 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pythagora Quest</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            margin: 0;
-            background-color: #030712;
-            color: #f8fafc;
-            overflow-x: hidden;
-        }
-        .fira-code {
-            font-family: 'Fira Code', monospace;
-        }
-    </style>
-<script type="importmap">
-{
-  "imports": {
-    "@google/genai": "https://esm.sh/@google/genai@^1.40.0",
-    "react": "https://esm.sh/react@^19.2.4",
-    "react/": "https://esm.sh/react@^19.2.4/",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.4/"
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Craft Studio — L'Art du Prompting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400;1,600&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #faf6f0;
+  --cream-dark: #f0e9df;
+  --parchment: #f5efe6;
+  --ink: #1a1614;
+  --ink-soft: #3d3632;
+  --ink-muted: #7a706a;
+  --ink-faint: #b5aba3;
+  --terracotta: #c85d3a;
+  --terracotta-light: rgba(200,93,58,0.08);
+  --terracotta-glow: rgba(200,93,58,0.15);
+  --gold: #c49a2a;
+  --gold-light: rgba(196,154,42,0.08);
+  --gold-glow: rgba(196,154,42,0.15);
+  --sage: #5a7a64;
+  --sage-light: rgba(90,122,100,0.08);
+  --sage-glow: rgba(90,122,100,0.15);
+  --navy: #2d4a6f;
+  --navy-light: rgba(45,74,111,0.08);
+  --navy-glow: rgba(45,74,111,0.15);
+  --plum: #7a4a6b;
+  --plum-light: rgba(122,74,107,0.08);
+  --wine: #8b3a4a;
+  --wine-light: rgba(139,58,74,0.08);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 3px rgba(26,22,20,0.06);
+  --shadow-md: 0 4px 20px rgba(26,22,20,0.08);
+  --shadow-lg: 0 12px 40px rgba(26,22,20,0.12);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Source Sans 3', Georgia, serif;
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.65;
+}
+
+/* ═══ NOISE TEXTURE ═══ */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+/* ═══ DECORATIVE LINES ═══ */
+.deco-line {
+  width: 60px;
+  height: 3px;
+  background: var(--terracotta);
+  border-radius: 2px;
+}
+
+.deco-line.center { margin: 0 auto; }
+.deco-line.gold { background: var(--gold); }
+.deco-line.sage { background: var(--sage); }
+
+/* ═══ MAIN LAYOUT ═══ */
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* ═══ HERO ═══ */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 60px 20px 80px;
+  position: relative;
+}
+
+/* Brush stroke decoration */
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200,93,58,0.06) 0%, rgba(196,154,42,0.03) 50%, transparent 70%);
+  pointer-events: none;
+  animation: heroGlow 8s ease-in-out infinite;
+}
+
+@keyframes heroGlow {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 1; }
+  50% { transform: translateX(-50%) scale(1.1); opacity: 0.7; }
+}
+
+.hero-eyebrow {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+  margin-bottom: 24px;
+  animation: fadeUp 0.7s ease-out 0.1s both;
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(3rem, 8vw, 5.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 8px;
+  animation: fadeUp 0.7s ease-out 0.25s both;
+}
+
+.hero h1 em {
+  font-style: italic;
+  font-weight: 600;
+  color: var(--terracotta);
+  position: relative;
+}
+
+.hero h1 em::after {
+  content: '';
+  position: absolute;
+  bottom: 4px; left: -4px; right: -4px;
+  height: 12px;
+  background: var(--terracotta-light);
+  border-radius: 4px;
+  z-index: -1;
+}
+
+.hero-sub {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--ink-muted);
+  margin-bottom: 32px;
+  max-width: 500px;
+  animation: fadeUp 0.7s ease-out 0.4s both;
+}
+
+.hero-desc {
+  font-size: 1rem;
+  color: var(--ink-soft);
+  max-width: 560px;
+  margin-bottom: 40px;
+  animation: fadeUp 0.7s ease-out 0.55s both;
+}
+
+.hero-desc strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(25px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══ HERO STATS ═══ */
+.hero-stats {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  justify-content: center;
+  animation: fadeUp 0.7s ease-out 0.7s both;
+}
+
+.hero-stat {
+  text-align: center;
+}
+
+.hero-stat-num {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.hero-stat-num.tc { color: var(--terracotta); }
+.hero-stat-num.tg { color: var(--gold); }
+.hero-stat-num.ts { color: var(--sage); }
+
+.hero-stat-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+  margin-top: 4px;
+}
+
+/* ═══ STICKY PROGRESS ═══ */
+.progress-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(250,246,240,0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(26,22,20,0.06);
+  padding: 10px 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.progress-bar.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.progress-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.progress-brand {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.progress-brand em { color: var(--terracotta); font-style: italic; }
+
+.progress-track {
+  flex: 1;
+  height: 3px;
+  background: var(--cream-dark);
+  border-radius: 100px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--terracotta), var(--gold));
+  border-radius: 100px;
+  transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.progress-text {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.progress-text b { color: var(--terracotta); }
+
+/* ═══ INTRO SECTION ═══ */
+.intro {
+  padding: 0 0 70px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.intro h2 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.intro > p {
+  text-align: center;
+  color: var(--ink-soft);
+  margin-bottom: 28px;
+  font-size: 0.95rem;
+}
+
+.principles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.principle {
+  background: white;
+  border: 1px solid rgba(26,22,20,0.06);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.principle::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 3px;
+}
+
+.principle:nth-child(1)::before { background: var(--terracotta); }
+.principle:nth-child(2)::before { background: var(--gold); }
+.principle:nth-child(3)::before { background: var(--sage); }
+.principle:nth-child(4)::before { background: var(--navy); }
+.principle:nth-child(5)::before { background: var(--plum); }
+
+.principle:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.principle-icon {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+
+.principle-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+}
+
+.principle-desc {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+/* ═══ LEVEL SECTIONS ═══ */
+.level-section {
+  margin-bottom: 70px;
+}
+
+.level-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 10px;
+}
+
+.level-badge {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.lvl-apprenti .level-badge { background: var(--terracotta-light); border: 2px solid rgba(200,93,58,0.2); }
+.lvl-artisan .level-badge { background: var(--gold-light); border: 2px solid rgba(196,154,42,0.2); }
+.lvl-maitre .level-badge { background: var(--sage-light); border: 2px solid rgba(90,122,100,0.2); }
+.lvl-virtuose .level-badge { background: var(--navy-light); border: 2px solid rgba(45,74,111,0.2); }
+
+.level-info h2 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.lvl-apprenti .level-info h2 { color: var(--terracotta); }
+.lvl-artisan .level-info h2 { color: var(--gold); }
+.lvl-maitre .level-info h2 { color: var(--sage); }
+.lvl-virtuose .level-info h2 { color: var(--navy); }
+
+.level-info p {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.level-divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(26,22,20,0.08), transparent);
+  margin: 14px 0 24px;
+}
+
+/* ═══ EXERCISE CARDS ═══ */
+.ex-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ex-card {
+  background: white;
+  border: 1px solid rgba(26,22,20,0.06);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: all 0.35s ease;
+  position: relative;
+}
+
+.ex-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.ex-card.completed {
+  border-color: rgba(90,122,100,0.25);
+}
+
+.ex-card.completed .ex-head::after {
+  content: '✓';
+  position: absolute;
+  top: 18px; right: 18px;
+  width: 30px; height: 30px;
+  background: var(--sage);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  animation: stampIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes stampIn {
+  0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+  60% { transform: scale(1.2) rotate(5deg); }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.ex-head {
+  padding: 20px 24px 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  position: relative;
+}
+
+.ex-num {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+  flex-shrink: 0;
+  width: 40px;
+}
+
+.lvl-apprenti .ex-num { color: var(--terracotta); }
+.lvl-artisan .ex-num { color: var(--gold); }
+.lvl-maitre .ex-num { color: var(--sage); }
+.lvl-virtuose .ex-num { color: var(--navy); }
+
+.ex-title-area { flex: 1; min-width: 0; }
+
+.ex-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  line-height: 1.3;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.ex-subtitle {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.ex-tags {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.ex-tag {
+  font-size: 0.7rem;
+  padding: 3px 10px;
+  border-radius: 100px;
+  background: var(--parchment);
+  color: var(--ink-muted);
+  font-family: 'Fira Code', monospace;
+  letter-spacing: 0.02em;
+}
+
+.ex-chevron {
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--parchment);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  margin-top: 4px;
+}
+
+.ex-card.open .ex-chevron { transform: rotate(180deg); }
+
+.ex-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ex-card.open .ex-body { max-height: 3000px; }
+
+.ex-content {
+  padding: 0 24px 24px;
+  padding-left: 78px;
+}
+
+@media (max-width: 640px) {
+  .ex-content { padding-left: 24px; }
+}
+
+/* ═══ CONCEPT BOX ═══ */
+.concept-box {
+  background: var(--parchment);
+  border-radius: var(--radius-sm);
+  padding: 16px 20px;
+  margin-bottom: 18px;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+  position: relative;
+}
+
+.concept-box::before {
+  content: '📖';
+  position: absolute;
+  top: -10px; left: 16px;
+  font-size: 1.2rem;
+}
+
+.concept-box strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ═══ COMPARISON ═══ */
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 640px) {
+  .compare { grid-template-columns: 1fr; }
+}
+
+.compare-bad, .compare-good {
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.compare-bad {
+  background: rgba(139,58,74,0.05);
+  border: 1px solid rgba(139,58,74,0.12);
+  position: relative;
+}
+
+.compare-bad::before {
+  content: '❌ Prompt faible';
+  display: block;
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--wine);
+  margin-bottom: 8px;
+}
+
+.compare-good {
+  background: rgba(90,122,100,0.05);
+  border: 1px solid rgba(90,122,100,0.12);
+}
+
+.compare-good::before {
+  content: '✅ Prompt efficace';
+  display: block;
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sage);
+  margin-bottom: 8px;
+}
+
+/* ═══ PROMPT BOX ═══ */
+.prompt-label {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.prompt-box {
+  background: var(--ink);
+  color: var(--cream);
+  border-radius: var(--radius-sm);
+  padding: 18px 22px;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.8rem;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin-bottom: 14px;
+  position: relative;
+  box-shadow: var(--shadow-md);
+}
+
+.prompt-box .ph {
+  color: var(--gold);
+  font-style: italic;
+}
+
+.prompt-step {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--terracotta);
+  margin: 18px 0 8px;
+}
+
+/* ═══ BUTTONS ═══ */
+.ex-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 100px;
+  border: 1px solid rgba(26,22,20,0.1);
+  background: white;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-family: 'Source Sans 3', sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.btn:hover {
+  background: var(--parchment);
+  border-color: rgba(26,22,20,0.15);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-copy.copied {
+  background: var(--sage-light);
+  border-color: rgba(90,122,100,0.2);
+  color: var(--sage);
+}
+
+.btn-gemini {
+  background: linear-gradient(135deg, rgba(66,133,244,0.08), rgba(234,67,53,0.08));
+  border-color: rgba(66,133,244,0.15);
+  color: var(--ink-soft);
+}
+
+.btn-gemini:hover {
+  background: linear-gradient(135deg, rgba(66,133,244,0.15), rgba(234,67,53,0.15));
+}
+
+.btn-done {
+  background: var(--sage-light);
+  border-color: rgba(90,122,100,0.15);
+  color: var(--sage);
+}
+
+.btn-done:hover {
+  background: rgba(90,122,100,0.12);
+  border-color: rgba(90,122,100,0.3);
+}
+
+/* ═══ TIP ═══ */
+.ex-tip {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--gold-light);
+  border: 1px solid rgba(196,154,42,0.12);
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.ex-tip .ico { flex-shrink: 0; font-size: 1rem; }
+
+/* ═══ SCROLL REVEAL ═══ */
+.reveal {
+  opacity: 0;
+  transform: translateY(35px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.vis {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ═══ COMPLETION ═══ */
+.completion {
+  display: none;
+  text-align: center;
+  padding: 50px 30px;
+  margin: 40px 0;
+  background: white;
+  border: 2px solid rgba(90,122,100,0.2);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+}
+
+.completion.show { display: block; animation: fadeUp 0.5s ease-out; }
+
+.completion h2 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--sage);
+  margin-bottom: 8px;
+}
+
+.completion p {
+  color: var(--ink-muted);
+  font-size: 1rem;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+/* ═══ FOOTER ═══ */
+.footer {
+  text-align: center;
+  padding: 50px 20px 35px;
+  margin-top: 60px;
+  border-top: 1px solid rgba(26,22,20,0.06);
+}
+
+.footer-brand {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+}
+
+.footer-brand em { color: var(--terracotta); font-style: italic; }
+
+.footer p {
+  color: var(--ink-faint);
+  font-size: 0.78rem;
+}
+
+/* ═══ CONFETTI ═══ */
+.confetti-wrap {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.confetti {
+  position: absolute;
+  top: -10px;
+  animation: confDrop 2.5s ease-in forwards;
+}
+
+@keyframes confDrop {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(600deg); opacity: 0; }
+}
+
+/* ═══ SCROLL TOP ═══ */
+.to-top {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  background: white;
+  border: 1px solid rgba(26,22,20,0.08);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 99;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.3s ease;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
+.to-top.show { opacity: 1; transform: translateY(0); }
+.to-top:hover { background: var(--parchment); }
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 640px) {
+  .hero h1 { font-size: 2.5rem; }
+  .hero-stats { gap: 20px; }
+  .ex-head { padding: 16px; gap: 10px; }
+  .ex-num { font-size: 1.3rem; width: 30px; }
+  .prompt-box { font-size: 0.72rem; padding: 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ PROGRESS BAR ═══ -->
+<div class="progress-bar" id="progressBar">
+  <div class="progress-inner">
+    <div class="progress-brand">Prompt <em>Craft</em></div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-text"><b id="pCount">0</b> / <span id="pTotal">12</span></div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- ═══ HERO ═══ -->
+  <section class="hero" id="hero">
+    <div class="hero-eyebrow">Institut Saint-Luc Frameries · Formation IA</div>
+    <h1>Prompt Craft<br><em>Studio</em></h1>
+    <p class="hero-sub">L'art de converser avec l'intelligence artificielle</p>
+    <div class="deco-line center" style="margin-bottom:28px;"></div>
+    <p class="hero-desc">
+      Un prompt bien écrit fait toute la différence entre une réponse médiocre et un résultat remarquable. Explorez <strong>12 exercices progressifs</strong> pour maîtriser l'art du prompting avec <strong>Gemini</strong>.
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num tc">12</div>
+        <div class="hero-stat-label">Exercices</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num tg">4</div>
+        <div class="hero-stat-label">Niveaux</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num ts" id="xpDisp">0</div>
+        <div class="hero-stat-label">XP Gagnés</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ INTRO ═══ -->
+  <section class="intro reveal">
+    <h2>Les 5 piliers d'un bon prompt</h2>
+    <p>Chaque exercice vous fait pratiquer un ou plusieurs de ces principes fondamentaux.</p>
+    <div class="principles">
+      <div class="principle">
+        <div class="principle-icon">🎭</div>
+        <div class="principle-title">Le Rôle</div>
+        <div class="principle-desc">Donner une identité et une expertise à l'IA pour orienter sa réponse</div>
+      </div>
+      <div class="principle">
+        <div class="principle-icon">🎯</div>
+        <div class="principle-title">La Précision</div>
+        <div class="principle-desc">Être spécifique sur ce qu'on veut : sujet, niveau, longueur, format</div>
+      </div>
+      <div class="principle">
+        <div class="principle-icon">🏗️</div>
+        <div class="principle-title">La Structure</div>
+        <div class="principle-desc">Organiser sa demande en étapes claires et numérotées</div>
+      </div>
+      <div class="principle">
+        <div class="principle-icon">📐</div>
+        <div class="principle-title">Les Contraintes</div>
+        <div class="principle-desc">Préciser ce qu'on veut ET ce qu'on ne veut pas</div>
+      </div>
+      <div class="principle">
+        <div class="principle-icon">🔄</div>
+        <div class="principle-title">L'Itération</div>
+        <div class="principle-desc">Affiner le résultat en plusieurs échanges successifs</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- ═══ NIVEAU 1 : APPRENTI ═══ -->
+  <!-- ═══════════════════════════════════ -->
+  <section class="level-section lvl-apprenti reveal" id="lvl1">
+    <div class="level-header">
+      <div class="level-badge">🪶</div>
+      <div class="level-info">
+        <h2>Niveau 1 — Apprenti</h2>
+        <p>Les fondamentaux : transformer un prompt vague en prompt efficace</p>
+      </div>
+    </div>
+    <div class="level-divider"></div>
+    <div class="ex-list">
+
+      <!-- EX 1 -->
+      <div class="ex-card" data-ex="1">
+        <div class="ex-head" onclick="toggle(this)">
+          <div class="ex-num">01</div>
+          <div class="ex-title-area">
+            <div class="ex-title">Le pouvoir de la précision</div>
+            <div class="ex-subtitle">Voyez la différence entre un prompt vague et un prompt précis</div>
+            <div class="ex-tags">
+              <span class="ex-tag">⏱ 5 min</span>
+              <span class="ex-tag">🎯 Précision</span>
+            </div>
+          </div>
+          <div class="ex-chevron">▼</div>
+        </div>
+        <div class="ex-body"><div class="ex-content">
+          <div class="concept-box">
+            <strong>Le principe :</strong> un prompt vague donne un résultat générique. Un prompt précis donne un résultat utilisable immédiatement. C'est la différence fondamentale n°1.
+          </div>
+          <div class="compare">
+            <div class="compare-bad">Fais-moi un exercice de maths.</div>
+            <div class="compare-good">Crée un exercice de maths sur les fractions pour des élèves de 2e secondaire, niveau moyen, avec 5 questions de difficulté croissante et le corrigé.</div>
+          </div>
+          <div class="prompt-label">⌨ Votre mission : testez les deux dans Gemini</div>
+          <div class="prompt-box">Fais-moi un exercice de <span class="ph">[votre matière]</span>.</div>
+          <p style="font-size:0.85rem; color:var(--ink-muted); margin: 8px 0 4px; font-style:italic;">Puis testez cette version :</p>
+          <div class="prompt-box">Crée un exercice de <span class="ph">[votre matière]</span> sur le thème <span class="ph">[thème précis]</span> pour des élèves de <span class="ph">[niveau]</span>.
+L'exercice doit contenir 5 questions de difficulté croissante.
+Fournis le corrigé détaillé à la fin.
+Adapte le vocabulaire au niveau des élèves.</div>
+          <div class="ex-actions">
+            <button class="btn btn-copy" onclick="copyP(this)">📋 Copier le prompt 2</button>
+            <a href="https://gemini.google.com/" target="_blank" class="btn btn-gemini">✨ Ouvrir Gemini</a>
+            <button class="btn btn-done" onclick="done(this)">✅ Fait !</button>
+          </div>
+          <div class="ex-tip">
+            <span class="ico">💡</span>
+            <span>Comparez les deux résultats : lequel est directement exploitable en classe ? C'est ça, le pouvoir de la précision.</span>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- EX 2 -->
+      <div class="ex-card" data-ex="2">
+        <div class="ex-head" onclick="toggle(this)">
+          <div class="ex-num">02</div>
+          <div class="ex-title-area">
+            <div class="ex-title">Donner un rôle à l'IA</div>
+            <div class="ex-subtitle">L'IA change de « personnalité » selon le rôle que vous lui assignez</div>
+            <div class="ex-tags">
+              <span class="ex-tag">⏱ 5 min</span>
+              <span class="ex-tag">🎭 Rôle</span>
+            </div>
+          </div>
+          <div class="ex-chevron">▼</div>
+        </div>
+        <div class="ex-body"><div class="ex-content">
+          <div class="concept-box">
+            <strong>Le principe :</strong> commencer par « Tu es un(e)... » transforme la qualité de la réponse. L'IA adopte le vocabulaire, le ton et l'expertise du rôle assigné.
+          </div>
+          <div class="compare">
+            <div class="compare-bad">Explique la photosynthèse.</div>
+            <div class="compare-good">Tu es un professeur de biologie passionné qui sait rendre les concepts scientifiques accessibles aux adolescents de 14 ans. Explique la photosynthèse en utilisant des analogies du quotidien.</div>
+          </div>
+          <div class="prompt-label">⌨ Votre mission</div>
+          <div class="prompt-box">Tu es un(e) <span class="ph">[rôle expert, ex: professeur chevronné / pédagogue spécialisé / vulgarisateur scientifique]</span> en <span class="ph">[matière]</span>, reconnu(e) pour ta capacité à rendre les sujets complexes accessibles aux adolescents.
+
+Explique le concept de <span class="ph">[concept de ton cours]</span> à des élèves de <span class="ph">[niveau]</span> en utilisant :
+- Un langage simple et des analogies du quotidien
+- Un exemple concret que les ados peuvent comprendre
+- Un résumé en 3 points clés à retenir</div>
+          <div class="ex-actions">
+            <button class="btn btn-copy" onclick="copyP(this)">📋 Copier</button>
+            <a href="https://gemini.google.com/" target="_blank" class="btn btn-gemini">✨ Ouvrir Gemini</a>
+            <button class="btn btn-done" onclick="done(this)">✅ Fait !</button>
+          </div>
+          <div class="ex-tip">
+            <span class="ico">💡</span>
+            <span>Essayez de changer le rôle : « Tu es un humoriste qui enseigne la biologie » — le résultat sera radicalement différent !</span>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- EX 3 -->
+      <div class="ex-card" data-ex="3">
+        <div class="ex-head" onclick="toggle(this)">
+          <div class="ex-num">03</div>
+          <div class="ex-title-area">
+            <div class="ex-title">Imposer un format de sortie</div>
+            <div class="ex-subtitle">Dites à l'IA COMMENT présenter sa réponse</div>
+            <div class="ex-tags">
+              <span class="ex-tag">⏱ 5 min</span>
+              <span class="ex-tag">🏗️ Structure</span>
+            </div>
+          </div>
+          <div class="ex-chevron">▼</div>
+        </div>
+        <div class="ex-body"><div class="ex-content">
+          <div class="concept-box">
+            <strong>Le principe :</strong> si vous ne précisez pas le format, l'IA choisit pour vous (et c'est rarement ce que vous vouliez). Demandez un tableau, une liste, un texte structuré, etc.
+          </div>
+          <div class="prompt-label">⌨ Votre mission</div>
+          <div class="prompt-box">Crée un tableau comparatif de 5 colonnes sur le thème <span class="ph">[thème, ex: les types d'entreprises en Belgique]</span> pour des élèves de <span class="ph">[niveau]</span> en <span class="ph">[matière]</span>.
+
+Format demandé : un tableau avec :
+- Colonne 1 : Critère de comparaison
+- Colonnes 2 à 5 : Les éléments comparés
+- Minimum 6 lignes de comparaison
+- Une ligne de synthèse « Points forts / Points faibles » en bas
+
+Le tableau doit être clair, concis et utilisable tel quel comme support de cours.</div>
+          <div class="ex-actions">
+            <button class="btn btn-copy" onclick="copyP(this)">📋 Copier</button>
+            <a href="https://gemini.google.com/" target="_blank" class="btn btn-gemini">✨ Ouvrir Gemini</a>
+            <button class="btn btn-done" onclick="done(this)">✅ Fait !</button>
+          </div>
+          <div class="ex-tip">
+            <span class="ico">💡</span>
+            <span>Autres formats à essayer : « sous forme de fiche mémo A4 », « en style FAQ », « sous forme de dialogue entre 2 personnages », « en format timeline ».</span>
+          </div>
+        </div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- ═══ NIVEAU 2 : ARTISAN ═══ -->
+  <!-- ═══════════════════════════════════ -->
+  <section class="level-section lvl-artisan reveal" id="lvl2">
+    <div class="level-header">
+      <div class="level-badge">🔨</div>
+      <div class="level-info">
+        <h2>Niveau 2 — Artisan</h2>
+        <p>Structurer, contraindre et guider l'IA avec intention</p>
+      </div>
+    </div>
+    <div class="level-divider"></div>
+    <div class="ex-list">
+
+      <!-- EX 4 -->
+      <div class="ex-card" data-ex="4">
+        <div class="ex-head" onclick="toggle(this)">
+          <div class="ex-num">04</div>
+          <div class="ex-title-area">
+            <div class="ex-title">Les contraintes magiques</div>
+            <div class="ex-subtitle">Dire ce que l'on ne veut PAS est aussi important que ce que l'on veut</div>
+            <div class="ex-tags">
+              <span class="ex-tag">⏱ 5 min</span>
+              <span class="ex-tag">📐 Contraintes</span>
+            </div>
+          </div>
+          <div class="ex-chevron">▼</div>
+        </div>
+        <div class="ex-body"><div class="ex-content">
+          <div class="concept-box">
+            <strong>Le principe :</strong> les contraintes cadrent la réponse. « Fais court », « Pas de jargon », « Maximum 10 lignes » — ces limites produisent paradoxalement des résultats plus riches et plus ciblés.
+          </div>
+          <div class="prompt-label">⌨ Votre mission</div>
+          <div class="prompt-box">Tu es un enseignant en <span class="ph">[matière]</span>. Crée une fiche de révision sur <span class="ph">[thème]</span> pour des élèves de <span class="ph">[niveau]</span>.
+
+CONTRAINTES À RESPECTER :
+✅ Maximum 1 page A4
+✅ Utilise des phrases courtes (15 mots max par phrase)
+✅ Inclus exactement 5 points essentiels
+✅ Chaque point doit avoir un exemple concret
+✅ Termine par 3 questions d'auto-vérification
+
+❌ PAS de jargon technique sans explication
+❌ PAS de phrases d'introduction inutiles
+❌ PAS de listes à rallonge</div>
+          <div class="ex-actions">
+            <button class="btn btn-copy" onclick="copyP(this)">📋 Copier</button>
+            <a href="https://gemini.google.com/" target="_blank" class="btn btn-gemini">✨ Ouvrir Gemini</a>
+            <button class="btn btn-done" onclick="done(this)">✅ Fait !</button>
+          </div>
+          <div class="ex-tip">
+            <span class="ico">💡</span>
+            <span>L'utilisation de ✅ et ❌ dans votre prompt aide l'IA à distinguer visuellement ce qu'elle doit et ne doit pas faire.</span>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- EX 5 -->
+      <div class="ex-card" data-ex="5">
+        <div class="ex-head" onclick="toggle(this)">
+          <div class="ex-num">05</div>
+          <div class="ex-title-area">
+            <div class="ex-title">Le few-shot : apprendre par l'exemple</div>
+            <div class="ex-subtitle">Montrez à l'IA un modèle de ce que vous attendez</div>
+            <div class="ex-tags">
+              <span class="ex-tag">⏱ 7 min</span>
+              <span class="ex-tag">🎯 Précision</span>
+              <span class="ex-tag">🏗️ Structure</span>
+            </div>
+          </div>
+          <div class="ex-chevron">▼</div>
+        </div>
+        <div class="ex-body"><div class="ex-content">
+          <div class="concept-box">
+            <strong>Le principe du « few-shot » :</strong> au lieu de décrire longuement ce que vous voulez, donnez un ou deux exemples. L'IA comprendra le pattern et le reproduira. C'est souvent plus efficace que 10 lignes d'instructions !
+          </div>
+          <div class="prompt-label">⌨ Votre mission</div>
+          <div class="prompt-box">Crée 5 questions de révision en <span class="ph">[matière]</span> sur <span class="ph">[thème]</span> pour des élèves de <span class="ph">[niveau]</span>.
+
+Voici le format exact que je veux pour chaque question :
+
+EXEMPLE :
+━━━━━━━━━━━
+Question 1 : Quelle est la différence entre un bilan et un compte de résultat ?
+Niveau : ⭐⭐ (compréhension)
+Réponse attendue : Le bilan montre la situation patrimoniale à un instant T, le compte de résultat montre les flux sur une période.
+Piège courant : Confondre les deux documents.
+━━━━━━━━━━━
+
+Génère 5 questions en suivant exactement ce format.</div>
+          <div class="ex-actions">
+            <button class="btn btn-copy" onclick="copyP(this)">📋 Copier</button>
+            <a href="https://gemini.google.com/" target="_blank" class="btn btn-gemini">✨ Ouvrir Gemini</a>
+            <button class="btn btn-done" onclick="done(this)">✅ Fait !</button>
+          </div>
+          <div class="ex-tip">
+            <span class="ico">💡</span>
+            <span>Le few-shot est la technique secrète des pros du prompting. Un bon exemple vaut mille mots d'explication !</span>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- EX 6 -->
+      <div class="ex-card" data-ex="6">
+        <div class="ex-head" onclick="toggle(this)">
+          <div class="ex-num">06</div>
+          <div class="ex-title-area">
+            <div class="ex-title">Le prompt en étapes numérotées</div>
+            <div class="ex-subtitle">Décomposer une tâche complexe en instructions claires</div>
+            <div class="ex-tags">
+              <span class="ex-tag">⏱ 5 min</span>
+              <span class="ex-tag">🏗️ Structure</span>
+            </div>
+          </div>
+          <div class="ex-chevron">▼</div>
+        </div>
+        <div class="ex-body"><div class="ex-content">
+          <div class="concept-box">
+            <strong>Le principe :</strong> quand vous demandez quelque chose de complexe, décomposez-le en étapes numérotées. L'IA suit les étapes dans l'ordre et ne saute rien. C'est comme donner une recette de cuisine.
+          </div>
+          <div class="prompt-label">⌨ Votre mission</div>
+          <div class="prompt-box">Tu es un pédagogue expert. Je veux que tu crées une activité complète sur <span class="ph">[thème]</span> pour des élèves de <span class="ph">[niveau]</span> en <span class="ph">[matière]</span>.
+
+Suis ces étapes dans l'ordre :
+
+Étape 1 : Définis l'objectif d'apprentissage en une phrase
+Étape 2 : Liste les 3 prérequis nécessaires
+Étape 3 : Rédige une mise en situation motivante (5 lignes max)
+Étape 4 : Crée 4 questions progressives (de facile à difficile)
+Étape 5 : Rédige le corrigé pour chaque question
+Étape 6 : Propose une activité bonus pour les élèves rapides
+
+Numérote bien chaque étape dans ta réponse.</div>
+          <div class="ex-actions">
+            <button class="btn btn-copy" onclick="copyP(this)">📋 Copier</button>
+            <a href="https://gemini.google.com/" target="_blank" class="btn btn-gemini">✨ Ouvrir Gemini</a>
+            <button class="btn btn-done" onclick="done(this)">✅ Fait !</button>
+          </div>
+          <div class="ex-tip">
+            <span class="ico">💡</span>
+            <span>Numéroter les étapes empêche l'IA d'« oublier » une partie de votre demande. Plus c'est structuré, meilleur est le résultat.</span>
+          </div>
+        </div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- ═══ NIVEAU 3 : MAÎTRE ═══ -->
+  <!-- ═══════════════════════════════════ -->
+  <section class="level-section lvl-maitre reveal" id="lvl3">
+    <div class="level-header">
+      <div class="level-badge">⚜️</div>
+      <div class="level-info">
+        <h2>Niveau 3 — Maître</h2>
+        <p>Techniques avancées : itération, chaîne de pensée et adaptation de ton</p>
+      </div>
+    </div>
+    <div class="level-divider"></div>
+    <div class="ex-list">
+
+      <!-- EX 7 -->
+      <div class="ex-card" data-ex="7">
+        <div class="ex-head" onclick="toggle(this)">
+          <div class="ex-num">07</div>
+          <div class="ex-title-area">
+            <div class="ex-title">L'itération en 3 tours</div>
+            <div class="ex-subtitle">Sculptez votre résultat en affinant progressivement</div>
+            <div class="ex-tags">
+              <span class="ex-tag">⏱ 8 min</span>
+              <span class="ex-tag">🔄 Itération</span>
+            </div>
+          </div>
+          <div class="ex-chevron">▼</div>
+        </div>
+        <div class="ex-body"><div class="ex-content">
+          <div class="concept-box">
+            <strong>Le principe :</strong> ne vous arrêtez jamais au premier résultat ! La vraie magie de l'IA réside dans la conversation. Demandez, critiquez, affinez. En 3 échanges, vous obtiendrez un résultat 10× meilleur.
+          </div>
+          <div class="prompt-step">→ Tour 1 : La demande initiale</div>
+          <div class="prompt-box">Crée un résumé de cours sur <span class="ph">[thème]</span> pour des élèves de <span class="ph">[niveau]</span> en <span class="ph">[matière]</span>. Le résumé doit tenir sur une page A4.</div>
+          <div class="prompt-step">→ Tour 2 : Critiquer et affiner</div>
+          <div class="prompt-box">C'est un bon début, mais :
+- Le point 3 est trop vague, développe-le avec un exemple concret
+- Ajoute des mots-clés en gras pour faciliter la mémorisation
+- Le vocabulaire est trop soutenu pour des élèves de <span class="ph">[niveau]</span>, simplifie</div>
+          <div class="prompt-step">→ Tour 3 : Peaufiner</div>
+          <div class="prompt-box">Presque parfait ! Derniers ajustements :
+- Ajoute un encadré "À retenir" avec les 3 idées essentielles
+- Termine par une question de réflexion pour vérifier la compréhension
+- Vérifie qu'il n'y a aucune erreur factuelle</div>
+          <div class="ex-actions">
+            <button class="btn btn-copy" onclick="copyP(this, 0)">📋 Copier Tour 1</button>
+            <a href="https://gemini.google.com/" target="_blank" class="btn btn-gemini">✨ Ouvrir Gemini</a>
+            <button class="btn btn-done" onclick="done(this)">✅ Fait !</button>
+          </div>
+          <div class="ex-tip">
+            <span class="ico">💡</span>
+            <span>Règle d'or : la 1ère réponse est un brouillon. Les tours 2 et 3 sont là où la magie opère. Ne soyez jamais satisfait du premier jet !</span>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- EX 8 -->
+      <div class="ex-card" data-ex="8">
+        <div class="ex-head" onclick="toggle(this)">
+          <div class="ex-num">08</div>
+          <div class="ex-title-area">
+            <div class="ex-title">Le « Chain of Thought » — Penser étape par étape</div>
+            <div class="ex-subtitle">Forcez l'IA à réfléchir avant de répondre</div>
+            <div class="ex-tags">
+              <span class="ex-tag">⏱ 5 min</span>
+              <span class="ex-tag">🏗️ Structure</span>
+              <span class="ex-tag">🎯 Précision</span>
+            </div>
+          </div>
+          <div class="ex-chevron">▼</div>
+        </div>
+        <div class="ex-body"><div class="ex-content">
+          <div class="concept-box">
+            <strong>Le « Chain of Thought » :</strong> en demandant à l'IA de « raisonner étape par étape », elle produit des réponses plus réfléchies et plus précises, surtout pour les problèmes complexes. C'est la technique utilisée par les chercheurs en IA !
+          </div>
+          <div class="prompt-label">⌨ Votre mission</div>
+          <div class="prompt-box">Tu es un expert en <span class="ph">[matière]</span>.
+
+Un élève de <span class="ph">[niveau]</span> a donné cette réponse à la question « <span class="ph">[question de ton cours]</span> » :
+
+Réponse de l'élève : « <span class="ph">[invente une réponse d'élève avec quelques erreurs]</span> »
+
+Analyse cette réponse ÉTAPE PAR ÉTAPE :
+1. D'abord, identifie ce qui est correct dans la réponse
+2. Ensuite, identifie chaque erreur ou imprécision
+3. Pour chaque erreur, explique le raisonnement probable de l'élève
+4. Propose la correction appropriée
+5. Enfin, rédige un commentaire bienveillant de 3 lignes pour l'élève
+
+Montre ton raisonnement à chaque étape.</div>
+          <div class="ex-actions">
+            <button class="btn btn-copy" onclick="copyP(this)">📋 Copier</button>
+            <a href="https://gemini.google.com/" target="_blank" class="btn btn-gemini">✨ Ouvrir Gemini</a>
+            <button class="btn btn-done" onclick="done(this)">✅ Fait !</button>
+          </div>
+          <div class="ex-tip">
+            <span class="ico">💡</span>
+            <span>« Raisonne étape par étape » ou « Montre ton raisonnement » — ces phrases magiques améliorent la qualité de 30 à 50% selon les recherches.</span>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- EX 9 -->
+      <div class="ex-card" data-ex="9">
+        <div class="ex-head" onclick="toggle(this)">
+          <div class="ex-num">09</div>
+          <div class="ex-title-area">
+            <div class="ex-title">Adapter le ton et le style d'écriture</div>
+            <div class="ex-subtitle">Un même contenu, trois voix différentes</div>
+            <div class="ex-tags">
+              <span class="ex-tag">⏱ 5 min</span>
+              <span class="ex-tag">🎭 Rôle</span>
+              <span class="ex-tag">📐 Contraintes</span>
+            </div>
+          </div>
+          <div class="ex-chevron">▼</div>
+        </div>
+        <div class="ex-body"><div class="ex-content">
+          <div class="concept-box">
+            <strong>Le principe :</strong> l'IA peut écrire dans n'importe quel style. Demandez-lui un texte « comme un article de magazine », « comme un cours magistral », « comme un SMS à un ami » — le résultat sera très différent à chaque fois.
+          </div>
+          <div class="prompt-label">⌨ Votre mission — Testez les 3 tons</div>
+          <div class="prompt-box">Explique le concept de <span class="ph">[concept de ton cours]</span> à des élèves de <span class="ph">[niveau]</span> en 3 versions différentes :
+
+VERSION 1 — Ton académique :
+Écris comme un manuel scolaire, avec un vocabulaire précis et des phrases structurées.
+
+VERSION 2 — Ton conversationnel :
+Écris comme si tu parlais à un ado, de manière décontractée mais correcte. Utilise des questions rhétoriques et des exemples du quotidien.
+
+VERSION 3 — Ton storytelling :
+Raconte le concept sous forme d'une courte histoire ou anecdote captivante.
+
+Chaque version doit faire exactement 5 lignes.</div>
+          <div class="ex-actions">
+            <button class="btn btn-copy" onclick="copyP(this)">📋 Copier</button>
+            <a href="https://gemini.google.com/" target="_blank" class="btn btn-gemini">✨ Ouvrir Gemini</a>
+            <button class="btn btn-done" onclick="done(this)">✅ Fait !</button>
+          </div>
+          <div class="ex-tip">
+            <span class="ico">💡</span>
+            <span>En classe, le ton conversationnel capte l'attention. Le ton storytelling aide à mémoriser. Le ton académique prépare aux études supérieures. Les trois ont leur place !</span>
+          </div>
+        </div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════ -->
+  <!-- ═══ NIVEAU 4 : VIRTUOSE ═══ -->
+  <!-- ═══════════════════════════════════ -->
+  <section class="level-section lvl-virtuose reveal" id="lvl4">
+    <div class="level-header">
+      <div class="level-badge">👑</div>
+      <div class="level-info">
+        <h2>Niveau 4 — Virtuose</h2>
+        <p>Combiner les techniques et développer votre style de prompting unique</p>
+      </div>
+    </div>
+    <div class="level-divider"></div>
+    <div class="ex-list">
+
+      <!-- EX 10 -->
+      <div class="ex-card" data-ex="10">
+        <div class="ex-head" onclick="toggle(this)">
+          <div class="ex-num">10</div>
+          <div class="ex-title-area">
+            <div class="ex-title">Le méga-prompt : combiner toutes les techniques</div>
+            <div class="ex-subtitle">Rôle + Contexte + Structure + Contraintes + Format = Excellence</div>
+            <div class="ex-tags">
+              <span class="ex-tag">⏱ 8 min</span>
+              <span class="ex-tag">🎭🎯🏗️📐 Toutes</span>
+            </div>
+          </div>
+          <div class="ex-chevron">▼</div>
+        </div>
+        <div class="ex-body"><div class="ex-content">
+          <div class="concept-box">
+            <strong>Le méga-prompt :</strong> un prompt qui combine TOUTES les techniques apprises. C'est l'exercice ultime. Observez comme chaque élément ajoute de la qualité au résultat final.
+          </div>
+          <div class="prompt-label">⌨ Votre mission — Le prompt parfait</div>
+          <div class="prompt-box"><span style="color:rgba(200,93,58,0.8);">// 🎭 RÔLE</span>
+Tu es un enseignant en <span class="ph">[matière]</span> avec 20 ans d'expérience, spécialisé dans la pédagogie active et la différenciation.
+
+<span style="color:rgba(200,93,58,0.8);">// 🎯 CONTEXTE</span>
+Tu prépares une séquence pour des élèves de <span class="ph">[niveau]</span> sur le thème <span class="ph">[thème]</span>. C'est la 3e semaine du chapitre, les bases sont acquises.
+
+<span style="color:rgba(200,93,58,0.8);">// 🏗️ TÂCHE STRUCTURÉE</span>
+Crée une activité de révision active en suivant ces étapes :
+1. Un rappel des notions clés (5 points maximum)
+2. Un exercice d'application (3 questions progressives)
+3. Un défi bonus pour les élèves avancés
+
+<span style="color:rgba(200,93,58,0.8);">// 📐 CONTRAINTES</span>
+✅ Activité réalisable en 30 minutes
+✅ Pas de matériel spécial nécessaire
+✅ Vocabulaire adapté à l'âge des élèves
+❌ Pas de QCM (je veux des questions ouvertes)
+❌ Pas plus d'une page A4 par partie
+
+<span style="color:rgba(200,93,58,0.8);">// 📋 FORMAT</span>
+Présente le tout dans un format prêt à imprimer avec des encadrés distincts pour chaque partie.</div>
+          <div class="ex-actions">
+            <button class="btn btn-copy" onclick="copyP(this)">📋 Copier</button>
+            <a href="https://gemini.google.com/" target="_blank" class="btn btn-gemini">✨ Ouvrir Gemini</a>
+            <button class="btn btn-done" onclick="done(this)">✅ Fait !</button>
+          </div>
+          <div class="ex-tip">
+            <span class="ico">💡</span>
+            <span>Ce prompt combine les 5 piliers. Observez : le résultat est bien plus riche et ciblé que n'importe quel prompt simple. C'est ça, le Prompt Craft !</span>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- EX 11 -->
+      <div class="ex-card" data-ex="11">
+        <div class="ex-head" onclick="toggle(this)">
+          <div class="ex-num">11</div>
+          <div class="ex-title-area">
+            <div class="ex-title">L'IA qui s'auto-évalue</div>
+            <div class="ex-subtitle">Demandez à l'IA de critiquer sa propre réponse</div>
+            <div class="ex-tags">
+              <span class="ex-tag">⏱ 7 min</span>
+              <span class="ex-tag">🔄 Itération</span>
+              <span class="ex-tag">🎯 Précision</span>
+            </div>
+          </div>
+          <div class="ex-chevron">▼</div>
+        </div>
+        <div class="ex-body"><div class="ex-content">
+          <div class="concept-box">
+            <strong>Technique avancée :</strong> demandez à l'IA de produire un résultat, puis de le critiquer elle-même, puis de l'améliorer. C'est comme avoir un auteur et un éditeur dans la même conversation.
+          </div>
+          <div class="prompt-step">→ Tour 1 : Production</div>
+          <div class="prompt-box">Crée un exercice de <span class="ph">[type]</span> sur <span class="ph">[thème]</span> pour des élèves de <span class="ph">[niveau]</span> en <span class="ph">[matière]</span> avec corrigé.</div>
+          <div class="prompt-step">→ Tour 2 : Auto-critique (dans la même conversation)</div>
+          <div class="prompt-box">Maintenant, critique ton propre exercice de manière honnête :
+- Les consignes sont-elles assez claires pour un élève de <span class="ph">[niveau]</span> ?
+- La difficulté est-elle bien calibrée ?
+- Y a-t-il des ambiguïtés ou des erreurs ?
+- Qu'est-ce que tu améliorerais ?
+
+Sois sévère mais constructif.</div>
+          <div class="prompt-step">→ Tour 3 : Amélioration</div>
+          <div class="prompt-box">Parfait. Maintenant, applique toutes ces améliorations et génère la version finale corrigée de l'exercice.</div>
+          <div class="ex-actions">
+            <button class="btn btn-copy" onclick="copyP(this, 0)">📋 Copier Tour 1</button>
+            <a href="https://gemini.google.com/" target="_blank" class="btn btn-gemini">✨ Ouvrir Gemini</a>
+            <button class="btn btn-done" onclick="done(this)">✅ Fait !</button>
+          </div>
+          <div class="ex-tip">
+            <span class="ico">💡</span>
+            <span>Cette technique produit systématiquement des résultats supérieurs. L'IA est souvent capable d'identifier ses propres faiblesses quand on lui demande explicitement !</span>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- EX 12 -->
+      <div class="ex-card" data-ex="12">
+        <div class="ex-head" onclick="toggle(this)">
+          <div class="ex-num">12</div>
+          <div class="ex-title-area">
+            <div class="ex-title">🏆 Défi final : Créez VOTRE prompt signature</div>
+            <div class="ex-subtitle">Concevez un prompt réutilisable que vous utiliserez vraiment</div>
+            <div class="ex-tags">
+              <span class="ex-tag">⏱ 10 min</span>
+              <span class="ex-tag">🎭🎯🏗️📐🔄 Maîtrise</span>
+            </div>
+          </div>
+          <div class="ex-chevron">▼</div>
+        </div>
+        <div class="ex-body"><div class="ex-content">
+          <div class="concept-box">
+            <strong>Votre mission finale :</strong> créez un prompt « signature » — un prompt que vous pourrez réutiliser toute l'année. Ce doit être le prompt le plus utile pour VOTRE pratique quotidienne. Combinez toutes les techniques que vous avez apprises.
+          </div>
+          <div class="prompt-label">⌨ Votre canevas de départ</div>
+          <div class="prompt-box"><span style="color:rgba(196,154,42,0.8);">// Adaptez ce canevas à VOTRE besoin le plus récurrent</span>
+
+<span style="color:rgba(200,93,58,0.8);">RÔLE :</span> Tu es <span class="ph">[votre rôle idéal pour l'IA]</span>
+
+<span style="color:rgba(200,93,58,0.8);">CONTEXTE :</span> Je suis enseignant(e) en <span class="ph">[matière]</span> à <span class="ph">[niveau]</span>. <span class="ph">[Ajoutez un détail sur vos élèves ou votre école]</span>
+
+<span style="color:rgba(200,93,58,0.8);">TÂCHE :</span> <span class="ph">[Décrivez la tâche que vous demandez le plus souvent à l'IA]</span>
+
+<span style="color:rgba(200,93,58,0.8);">ÉTAPES :</span>
+1. <span class="ph">[Première étape]</span>
+2. <span class="ph">[Deuxième étape]</span>
+3. <span class="ph">[Troisième étape]</span>
+
+<span style="color:rgba(200,93,58,0.8);">CONTRAINTES :</span>
+✅ <span class="ph">[Ce que vous voulez]</span>
+❌ <span class="ph">[Ce que vous ne voulez pas]</span>
+
+<span style="color:rgba(200,93,58,0.8);">FORMAT :</span> <span class="ph">[Comment vous voulez recevoir le résultat]</span>
+
+<span style="color:rgba(200,93,58,0.8);">EXEMPLE :</span> <span class="ph">[Si possible, donnez un exemple du résultat attendu]</span></div>
+          <div class="ex-actions">
+            <button class="btn btn-copy" onclick="copyP(this)">📋 Copier le canevas</button>
+            <a href="https://gemini.google.com/" target="_blank" class="btn btn-gemini">✨ Ouvrir Gemini</a>
+            <button class="btn btn-done" onclick="done(this)">✅ Défi relevé !</button>
+          </div>
+          <div class="ex-tip">
+            <span class="ico">🏆</span>
+            <span>Gardez précieusement votre prompt signature : copiez-le dans un document et réutilisez-le toute l'année en changeant simplement le thème. C'est votre template personnel !</span>
+          </div>
+        </div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ COMPLETION ═══ -->
+  <div class="completion" id="completion">
+    <h2>🎨 Bravo, Maître Prompteur !</h2>
+    <p>Vous maîtrisez désormais l'art du prompting. N'oubliez pas : la clé, c'est la pratique. Chaque prompt est une œuvre en devenir.</p>
+  </div>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer">
+    <div class="footer-brand">Prompt <em>Craft</em> Studio</div>
+    <p>Formation IA & Prompting — Institut Saint-Luc de Frameries</p>
+    <p style="margin-top:12px;">Conçu avec 🧡 pour les enseignants créatifs</p>
+  </footer>
+
+</div>
+
+<!-- ═══ SCROLL TOP ═══ -->
+<button class="to-top" id="toTop" onclick="window.scrollTo({top:0})">↑</button>
+
+<!-- ═══ CONFETTI ═══ -->
+<div class="confetti-wrap" id="confWrap"></div>
+
+<script>
+const TOTAL = 12;
+let completed = new Set();
+
+// Load
+try {
+  const s = localStorage.getItem('promptcraft-done');
+  if (s) {
+    completed = new Set(JSON.parse(s));
+    completed.forEach(id => {
+      const c = document.querySelector(`[data-ex="${id}"]`);
+      if (c) c.classList.add('completed');
+    });
+    updateProg();
+  }
+} catch(e) {}
+
+// Reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Progress visibility
+const heroObs = new IntersectionObserver(entries => {
+  document.getElementById('progressBar').classList.toggle('visible', !entries[0].isIntersecting);
+}, { threshold: 0.2 });
+heroObs.observe(document.getElementById('hero'));
+
+// Scroll top
+window.addEventListener('scroll', () => {
+  document.getElementById('toTop').classList.toggle('show', window.scrollY > 500);
+});
+
+// Toggle
+function toggle(head) {
+  head.closest('.ex-card').classList.toggle('open');
+}
+
+// Copy
+function copyP(btn, idx) {
+  const content = btn.closest('.ex-content');
+  const boxes = content.querySelectorAll('.prompt-box');
+  let text = '';
+  if (typeof idx === 'number') {
+    text = boxes[idx]?.innerText || boxes[0].innerText;
+  } else {
+    boxes.forEach((b, i) => {
+      if (i > 0) text += '\n\n';
+      text += b.innerText;
+    });
+  }
+  navigator.clipboard.writeText(text).then(() => {
+    btn.classList.add('copied');
+    const orig = btn.innerHTML;
+    btn.innerHTML = '✅ Copié !';
+    setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = orig; }, 2000);
+  });
+}
+
+// Done
+function done(btn) {
+  const card = btn.closest('.ex-card');
+  const id = card.dataset.ex;
+  if (completed.has(id)) {
+    completed.delete(id);
+    card.classList.remove('completed');
+  } else {
+    completed.add(id);
+    card.classList.add('completed');
+    miniConf(btn);
+  }
+  updateProg();
+  try { localStorage.setItem('promptcraft-done', JSON.stringify([...completed])); } catch(e) {}
+}
+
+function updateProg() {
+  const n = completed.size;
+  document.getElementById('progressFill').style.width = (n/TOTAL*100) + '%';
+  document.getElementById('pCount').textContent = n;
+  document.getElementById('xpDisp').textContent = n * 75;
+  if (n >= TOTAL) {
+    document.getElementById('completion').classList.add('show');
+    bigConf();
+  } else {
+    document.getElementById('completion').classList.remove('show');
+  }
+}
+
+// Confetti
+function miniConf(origin) {
+  const wrap = document.getElementById('confWrap');
+  const r = origin.getBoundingClientRect();
+  const cols = ['#c85d3a','#c49a2a','#5a7a64','#2d4a6f','#7a4a6b'];
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti';
+    p.style.left = (r.left + r.width/2 + (Math.random()-0.5)*50) + 'px';
+    p.style.top = r.top + 'px';
+    p.style.background = cols[Math.floor(Math.random()*cols.length)];
+    p.style.width = (4+Math.random()*5)+'px';
+    p.style.height = (4+Math.random()*5)+'px';
+    p.style.borderRadius = Math.random()>0.5?'50%':'2px';
+    p.style.animationDuration = (1.5+Math.random()*1.5)+'s';
+    p.style.animationDelay = Math.random()*0.3+'s';
+    wrap.appendChild(p);
+    setTimeout(() => p.remove(), 3500);
+  }
+}
+
+function bigConf() {
+  const wrap = document.getElementById('confWrap');
+  const cols = ['#c85d3a','#c49a2a','#5a7a64','#2d4a6f','#7a4a6b','#8b3a4a'];
+  for (let i = 0; i < 70; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti';
+    p.style.left = Math.random()*100+'%';
+    p.style.background = cols[Math.floor(Math.random()*cols.length)];
+    p.style.width = (5+Math.random()*7)+'px';
+    p.style.height = (5+Math.random()*7)+'px';
+    p.style.borderRadius = Math.random()>0.5?'50%':'2px';
+    p.style.animationDuration = (2+Math.random()*2)+'s';
+    p.style.animationDelay = Math.random()*1+'s';
+    wrap.appendChild(p);
+    setTimeout(() => p.remove(), 5000);
   }
 }
 </script>
-</head>
-<body>
-    <div id="root"></div>
 </body>
 </html>
